@@ -50,7 +50,20 @@ public class AccountDeletionService {
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new FieldErrorException("password", "Password is incorrect");
         }
+        delete(user);
+    }
 
+    /**
+     * An admin deletes someone's account (Phase 8). The ADMIN's password is checked by the caller
+     * (AdminStepUp) instead of the user's. Same deletion: rows by cascade, then every file.
+     */
+    @Transactional
+    public void deleteAccountAsAdmin(User user) {
+        delete(user);
+    }
+
+    private void delete(User user) {
+        UUID userId = user.getId();
         users.delete(user);
         users.flush(); // run the DELETE (and its cascades) now, so any problem surfaces before the files go
 

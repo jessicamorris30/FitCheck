@@ -90,6 +90,29 @@ public class PasswordResetService {
     }
 
     /**
+     * An admin forces a password reset (Phase 8): the current password stops working at once (it's
+     * replaced by a random one nobody knows), every session is signed out, and the user is emailed
+     * a link to choose a new one. No cooldown: this is deliberate, not a stranger's request.
+     */
+    @Transactional
+    public void forceReset(User user) {
+        user.setPasswordHash(passwordEncoder.encode(SecureTokens.newToken())); // unguessable, never shown
+
+        String raw = SecureTokens.newToken();
+        tokens.save(new PasswordResetToken(user, SecureTokens.sha256(raw),
+                clock.instant().plus(properties.passwordResetTtl())));
+        String resetUrl = UriComponentsBuilder.fromUriString(properties.frontendUrl())
+                .path("/reset-password")
+                .queryParam("token", raw)
+                .toUriString();
+        events.publishEvent(new PasswordResetRequested(user.getEmail(), resetUrl, true));
+
+        // Last on purpose: this bulk update clears what's loaded in memory, so nothing created above
+        // may be left pointing at a now-detached copy of the user.
+        refreshTokens.revokeAll(user.getId());
+    }
+
+    /**
      * Sets a new password using a reset link's token.
      *
      * <p>Also: marks the email as confirmed (they just proved they can read it), uses up every

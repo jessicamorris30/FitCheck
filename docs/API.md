@@ -114,6 +114,21 @@ Only for admin accounts: the email must be in the server's `ADMIN_EMAILS` settin
 
 Codes: standard TOTP (RFC 6238; 6 digits, 30 s, ±1 step), each code usable once. Wrong code → `400 fieldErrors.code`; 5 wrong codes in 15 min → `429`.
 
+**User management (8.3).** Admin + 2-step pass required. Actions never work on the admin's own account (`400`). Every action is written to the audit log; the affected user is emailed where it concerns them.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/admin/users?q=&filter=all\|frozen\|unconfirmed&sort=newest\|oldest\|active\|email&page=0&size=25` | none | `PageResponse<AdminUserSummary>` (size ≤ 100; unknown filter/sort → `400`) |
+| GET | `/admin/users/{id}` | none | `{ user: AdminUserSummary, activeSessions, history: [audit entries, newest first] }` |
+| POST | `/admin/users/{id}/freeze` | `{ reason, password }` (admin's own password) | detail; cut off at once, all sessions ended, user emailed "suspended" (the reason is NOT emailed); `409` if already frozen |
+| POST | `/admin/users/{id}/unfreeze` | none | detail; user emailed "active again"; `409` if not frozen |
+| POST | `/admin/users/{id}/force-password-reset` | `{ password }` | detail; old password stops working, sessions ended, user emailed a reset link (admin wording) |
+| POST | `/admin/users/{id}/sign-out` | none | detail; every session ended |
+| POST | `/admin/users/{id}/resend-confirmation` | none | detail; `409` if already confirmed |
+| DELETE | `/admin/users/{id}` | `{ password }` | `204`; account + files deleted, user emailed, audit entry kept (with their email) |
+
+`AdminUserSummary`: `{ id, email, username, firstName, lastName, emailVerified, profileComplete, admin, twoStepEnabled, frozen, frozenAt, frozenReason, theme, createdAt, lastLoginAt, lastActiveAt, clothingItems, outfits, plannedOutfits, stylePhotos, aiRequestsToday, aiRequestsTotal }`: never a password hash, 2-step secret or backup code; counts only, never people's photos, outfits or style description.
+
 Frozen accounts: login with the right password → `403` "This account has been suspended..." (a wrong password still gets the normal `401`, so guessers learn nothing); session refresh → `401`; any existing access token stops working at once.
 
 `UserResponse.admin` is `true` for the admin (to show the Admin link). `GET /ai/usage` has `unlimited: true` for admins: no daily limit (requests are still counted).

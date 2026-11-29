@@ -24,7 +24,7 @@ public class PasswordResetEmailListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPasswordResetRequested(PasswordResetRequested event) {
         try {
-            emailSender.sendPasswordResetEmail(event.email(), event.resetUrl());
+            emailSender.sendPasswordResetEmail(event.email(), event.resetUrl(), event.byAdmin());
             log.info("Sent password reset email to {}", event.email());
         } catch (RuntimeException e) {
             log.error("Failed to send password reset email to {}", event.email(), e);

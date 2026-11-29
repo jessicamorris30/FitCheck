@@ -73,7 +73,7 @@ Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in
 - [x] 8.2 2-step login (authenticator app, RFC 6238) for admin: QR setup, 10 one-time backup codes,
       8-hour unlock (HttpOnly cookie for /api/admin only), 5 wrong codes per 15 min, codes usable once;
       re-type password check ready for 8.3
-- [ ] 8.3 User management: list (everything but passwords, plus counts), freeze/unfreeze, force password
+- [x] 8.3 User management: list (everything but passwords, plus counts), freeze/unfreeze, force password
       reset, sign out everywhere, resend confirmation, delete; users are emailed
 - [ ] 8.4 Admin screens
 - [ ] 8.5 Monitoring: AI tokens and estimated cost, dashboard, audit log view

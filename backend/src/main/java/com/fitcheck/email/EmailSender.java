@@ -83,6 +83,80 @@ public class EmailSender {
         send(to, "Reset your FitCheck password", text, html);
     }
 
+    /**
+     * @param byAdmin true when an admin reset the password (Phase 8): the old password has already
+     *                stopped working, so the wording differs from a self-service "forgot password"
+     */
+    public void sendPasswordResetEmail(String to, String resetUrl, boolean byAdmin) {
+        if (!byAdmin) {
+            sendPasswordResetEmail(to, resetUrl);
+            return;
+        }
+        String text = """
+                For your security, the FitCheck team has reset the password on your account. Your old \
+                password no longer works and you've been signed out everywhere.
+
+                To choose a new password, open this link:
+                %s
+
+                The link works once and is valid for 1 hour. If it has expired, use "Forgot password?" \
+                on the login page to get a new one.
+                """.formatted(resetUrl);
+        String safeUrl = HtmlUtils.htmlEscape(resetUrl);
+        String html = """
+                <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111">
+                  <h1 style="font-size:22px">Choose a new FitCheck password</h1>
+                  <p>For your security, the FitCheck team has reset the password on your account. Your old
+                  password no longer works and you've been signed out everywhere.</p>
+                  <p style="margin:28px 0">
+                    <a href="%s" style="background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">
+                      Choose a new password
+                    </a>
+                  </p>
+                  <p style="font-size:13px;color:#666">Or paste this link into your browser:<br>%s</p>
+                  <p style="font-size:13px;color:#666">The link works once and is valid for 1 hour. If it has expired, use "Forgot password?" on the login page to get a new one.</p>
+                </div>
+                """.formatted(safeUrl, safeUrl);
+        send(to, "Your FitCheck password was reset", text, html);
+    }
+
+    /** What happened to an account, for {@link #sendAccountNotice}. */
+    public enum AccountNotice { SUSPENDED, RESTORED, DELETED }
+
+    /**
+     * A short notice after an admin action (Phase 8). Deliberately general: the admin's internal
+     * reason for a suspension is never put in the email.
+     */
+    public void sendAccountNotice(String to, AccountNotice notice) {
+        String subject;
+        String body;
+        switch (notice) {
+            case SUSPENDED -> {
+                subject = "Your FitCheck account has been suspended";
+                body = "Your FitCheck account has been suspended, so you can't log in for now. "
+                        + "If you think this is a mistake, please get in touch with the FitCheck team.";
+            }
+            case RESTORED -> {
+                subject = "Your FitCheck account is active again";
+                body = "Good news: your FitCheck account is active again. You can log in as usual.";
+            }
+            case DELETED -> {
+                subject = "Your FitCheck account has been deleted";
+                body = "Your FitCheck account and everything in it (your clothes, photos, outfits and calendar) "
+                        + "has been deleted by the FitCheck team. If you think this is a mistake, please get in "
+                        + "touch with the FitCheck team.";
+            }
+            default -> throw new IllegalArgumentException("Unknown notice " + notice);
+        }
+        String html = """
+                <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111">
+                  <h1 style="font-size:22px">%s</h1>
+                  <p>%s</p>
+                </div>
+                """.formatted(HtmlUtils.htmlEscape(subject), HtmlUtils.htmlEscape(body));
+        send(to, subject, body + "\n", html);
+    }
+
     /** Sends a message with both a plain-text and an HTML version; mail apps show the best one they support. */
     private void send(String to, String subject, String text, String html) {
         try {
