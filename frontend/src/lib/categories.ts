@@ -1,7 +1,7 @@
 import type { ClothingCategory } from '../types'
 
 /**
- * Display names for each category, in the order the filter tabs show them.
+ * Display names for each category, in the order the filter chips show them (the mockups' order).
  * The keys must match the backend's ClothingCategory enum exactly.
  */
 export const CATEGORIES: { value: ClothingCategory; label: string }[] = [
@@ -9,8 +9,8 @@ export const CATEGORIES: { value: ClothingCategory; label: string }[] = [
   { value: 'BOTTOM', label: 'Bottoms' },
   { value: 'DRESS', label: 'Dresses' },
   { value: 'OUTERWEAR', label: 'Outerwear' },
-  { value: 'SHOES', label: 'Shoes' },
   { value: 'ACCESSORY', label: 'Accessories' },
+  { value: 'SHOES', label: 'Shoes' },
   { value: 'OTHER', label: 'Other' },
 ]
 

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { deleteClothingItem, getClothingItem, updateClothingItem } from '../api/clothing'
 import { parseApiError } from '../api/errors'
 import Button from '../components/ui/Button'
+import { ChevronLeftIcon } from '../components/ui/icons'
 import ClothingDetailsFields from '../components/wardrobe/ClothingDetailsFields'
 import { categoryLabel } from '../lib/categories'
 import { formValuesFromItem, toClothingDetails, type DetailsFormValues } from '../lib/clothingForm'
@@ -11,7 +12,7 @@ import type { ClothingItem } from '../types'
 type Mode = 'view' | 'edit' | 'confirm-delete'
 
 /**
- * /wardrobe/:id: one item with a large photo, its details, and Edit / Delete.
+ * /wardrobe/:id: one item with a large photo, its details, and Edit / Delete (Phase 9.4 look).
  *
  * The page switches between three modes instead of opening pop-ups:
  * view → edit (inline form) and view → confirm-delete (inline "are you sure?").
@@ -49,8 +50,8 @@ export default function ClothingDetailPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const backLink = (
-    <Link to={backTo} className="text-sm text-gray-500 hover:text-gray-900">
-      ← Back to wardrobe
+    <Link to={backTo} className="flex items-center gap-1 self-start text-gray-600 hover:text-gray-900">
+      <ChevronLeftIcon size={18} /> Back to wardrobe
     </Link>
   )
 
@@ -59,7 +60,7 @@ export default function ClothingDetailPage() {
       <section className="flex flex-col gap-6" aria-busy="true">
         {backLink}
         <div className="grid animate-pulse gap-8 md:grid-cols-2">
-          <div className="aspect-[3/4] rounded-2xl bg-gray-100" />
+          <div className="aspect-square rounded-[1.75rem] bg-photo" />
           <div className="space-y-3">
             <div className="h-8 w-2/3 rounded bg-gray-100" />
             <div className="h-4 w-1/3 rounded bg-gray-100" />
@@ -75,7 +76,7 @@ export default function ClothingDetailPage() {
     return (
       <section className="flex flex-col gap-6">
         {backLink}
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center">
+        <div className="rounded-[1.75rem] border border-dashed border-gray-300 p-12 text-center">
           <p className="font-medium">{result?.status === 404 ? 'This item could not be found.' : result?.error}</p>
           <p className="mt-1 text-sm text-gray-500">It may have been deleted.</p>
         </div>
@@ -126,9 +127,10 @@ export default function ClothingDetailPage() {
     <section className="flex flex-col gap-6">
       {backLink}
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
-          <img src={item.imageUrl} alt={item.name} className="aspect-[3/4] w-full object-cover" />
+      <div className="grid gap-6 md:grid-cols-2 md:gap-10">
+        {/* Like a big wardrobe card: the whole item on light grey, never cropped. */}
+        <div className="overflow-hidden rounded-[1.75rem] border border-gray-300 bg-photo">
+          <img src={item.imageUrl} alt={item.name} className="aspect-square w-full object-contain p-4 md:aspect-[4/5]" />
         </div>
 
         <div className="flex flex-col gap-6">
@@ -140,40 +142,51 @@ export default function ClothingDetailPage() {
 
           {mode === 'edit' && form ? (
             <form onSubmit={handleSave} noValidate className="flex flex-col gap-6">
-              <h1 className="text-2xl font-semibold">Edit item</h1>
+              <h1 className="text-3xl font-bold">Edit item</h1>
               <ClothingDetailsFields values={form} onChange={setForm} errors={fieldErrors} disabled={busy} />
               <div className="flex gap-3">
-                <Button type="submit" loading={busy}>
+                <Button type="submit" variant="brand" loading={busy}>
                   Save changes
                 </Button>
-                <button
-                  type="button"
-                  onClick={() => setMode('view')}
-                  disabled={busy}
-                  className="rounded-lg px-4 py-2 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40"
-                >
+                <Button type="button" variant="outline" onClick={() => setMode('view')} disabled={busy}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
             <>
-              <div>
-                <h1 className="text-3xl font-semibold">{item.name}</h1>
-                <p className="mt-1 text-gray-500">
-                  {categoryLabel(item.category)}
-                  {item.color && ` · ${item.color}`}
-                </p>
+              <div className="flex flex-col gap-3">
+                <h1 className="text-3xl font-bold sm:text-4xl">{item.name}</h1>
+                <dl className="flex flex-wrap gap-2">
+                  <dt className="sr-only">Category</dt>
+                  <dd className="rounded-full border border-gray-300 px-4 py-1.5">{categoryLabel(item.category)}</dd>
+                  {item.color && (
+                    <>
+                      <dt className="sr-only">Colour</dt>
+                      <dd className="rounded-full border border-gray-300 px-4 py-1.5">{item.color}</dd>
+                    </>
+                  )}
+                </dl>
               </div>
 
               {item.tags.length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label="Tags">
-                  {item.tags.map((tag) => (
-                    <li key={tag} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-semibold text-gray-600">Tags</p>
+                  {/* Each tag opens the wardrobe filtered to it. */}
+                  <ul className="flex flex-wrap gap-2" aria-label="Tags">
+                    {item.tags.map((tag) => (
+                      <li key={tag}>
+                        <Link
+                          to={`/wardrobe?tag=${encodeURIComponent(tag.toLowerCase())}`}
+                          title={`Show everything tagged "${tag}"`}
+                          className="block rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-gray-200"
+                        >
+                          #{tag}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               <p className="text-sm text-gray-500">
@@ -181,21 +194,21 @@ export default function ClothingDetailPage() {
               </p>
 
               {mode === 'confirm-delete' ? (
-                <div role="alertdialog" aria-label="Confirm delete" className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <div role="alertdialog" aria-label="Confirm delete" className="rounded-[1.5rem] border border-red-200 bg-red-50 p-5">
                   <p className="font-medium text-red-800">Delete “{item.name}”?</p>
                   <p className="mt-1 text-sm text-red-700">The photo will be removed too. This can't be undone.</p>
                   <div className="mt-4 flex gap-3">
                     <button
                       onClick={handleDelete}
                       disabled={busy}
-                      className="rounded-lg bg-red-600 px-4 py-2 font-medium text-snow hover:bg-red-700 dark:hover:bg-red-400 disabled:opacity-60"
+                      className="rounded-full bg-red-600 px-5 py-2 font-semibold text-snow hover:bg-red-700 dark:hover:bg-red-400 disabled:opacity-60"
                     >
                       {busy ? 'Deleting…' : 'Delete'}
                     </button>
                     <button
                       onClick={() => setMode('view')}
                       disabled={busy}
-                      className="rounded-lg px-4 py-2 font-medium text-gray-700 hover:bg-white disabled:opacity-40"
+                      className="rounded-full px-5 py-2 font-medium text-gray-700 hover:bg-white disabled:opacity-40"
                     >
                       Keep it
                     </button>
@@ -203,10 +216,12 @@ export default function ClothingDetailPage() {
                 </div>
               ) : (
                 <div className="flex gap-3">
-                  <Button onClick={startEdit}>Edit</Button>
+                  <Button variant="brand" onClick={startEdit}>
+                    Edit
+                  </Button>
                   <button
                     onClick={() => setMode('confirm-delete')}
-                    className="rounded-lg border border-red-200 px-4 py-2 font-medium text-red-700 hover:bg-red-50"
+                    className="rounded-full border border-red-300 px-6 py-2.5 text-lg font-medium text-red-700 hover:bg-red-50"
                   >
                     Delete
                   </button>

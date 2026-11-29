@@ -9,6 +9,8 @@ interface ItemCardProps {
   children: ReactNode
   /** Makes the whole card a link. */
   to?: string
+  /** Router state passed with the link (e.g. where to go "Back" to). */
+  state?: unknown
   /** Makes the whole card a button (e.g. pick an item on the Plan page). */
   onClick?: () => void
   /**
@@ -24,7 +26,7 @@ interface ItemCardProps {
  * The card from the mockups: name on top, a thin line, then the photo on light grey, all in a
  * rounded outline. Used for clothes, outfits and (later) anything shown as a grid.
  */
-export default function ItemCard({ title, children, to, onClick, selected, ariaLabel }: ItemCardProps) {
+export default function ItemCard({ title, children, to, state, onClick, selected, ariaLabel }: ItemCardProps) {
   const body = (
     <>
       <div className="truncate border-b border-gray-300 px-3 py-2 text-center text-base sm:text-lg">{title}</div>
@@ -48,7 +50,7 @@ export default function ItemCard({ title, children, to, onClick, selected, ariaL
 
   if (to) {
     return (
-      <Link to={to} className={shell} aria-label={ariaLabel}>
+      <Link to={to} state={state} className={shell} aria-label={ariaLabel}>
         {body}
       </Link>
     )
@@ -64,6 +66,7 @@ export default function ItemCard({ title, children, to, onClick, selected, ariaL
 }
 
 /** A clothing photo inside an ItemCard: the whole item visible, never cropped. */
-export function CardPhoto({ src, alt }: { src: string; alt: string }) {
-  return <img src={src} alt={alt} loading="lazy" className="h-full w-full object-contain" />
+export function CardPhoto({ src, alt, onError }: { src: string; alt: string; onError?: () => void }) {
+  // loading="lazy": only downloaded as it scrolls into view.
+  return <img src={src} alt={alt} loading="lazy" onError={onError} className="h-full w-full object-contain" />
 }

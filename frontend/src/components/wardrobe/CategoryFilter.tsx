@@ -1,5 +1,6 @@
 import { CATEGORIES } from '../../lib/categories'
 import type { ClothingCategory } from '../../types'
+import Chip, { ChipRow } from '../ui/Chip'
 
 interface CategoryFilterProps {
   /** The selected category, or null for "All". */
@@ -7,33 +8,17 @@ interface CategoryFilterProps {
   onChange: (category: ClothingCategory | null) => void
 }
 
-/** A row of pill-shaped tabs: All, Tops, Bottoms, ... Scrolls sideways on narrow screens. */
+/** The chips from the mockups: All, Tops, Bottoms, ... (scrolls sideways when they don't fit). */
 export default function CategoryFilter({ value, onChange }: CategoryFilterProps) {
-  const options: { value: ClothingCategory | null; label: string }[] = [
-    { value: null, label: 'All' },
-    ...CATEGORIES,
-  ]
+  const options: { value: ClothingCategory | null; label: string }[] = [{ value: null, label: 'All' }, ...CATEGORIES]
 
   return (
-    <div role="tablist" aria-label="Filter by category" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-      {options.map((option) => {
-        const selected = option.value === value
-        return (
-          <button
-            key={option.label}
-            role="tab"
-            aria-selected={selected}
-            onClick={() => onChange(option.value)}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${
-              selected
-                ? 'border-gray-900 bg-gray-900 text-white'
-                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-900'
-            }`}
-          >
-            {option.label}
-          </button>
-        )
-      })}
-    </div>
+    <ChipRow label="Filter by category">
+      {options.map((option) => (
+        <Chip key={option.label} selected={option.value === value} onClick={() => onChange(option.value)}>
+          {option.label}
+        </Chip>
+      ))}
+    </ChipRow>
   )
 }

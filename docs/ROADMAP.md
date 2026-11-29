@@ -96,7 +96,9 @@ From the user's mockups (Home, Add Item, Wardrobe, Outfits, Plan, Calendar); oth
 - [x] 9.3 Add Item popup (from the mockup) on every page via the bottom bar's +: photo box (add or take
       a photo), name, category chips, colour, tags; a short "added" note with a View link; the wardrobe
       shows the new item at once
-- [ ] 9.4 Wardrobe: search, filters, chips, new cards; item page
+- [x] 9.4 Wardrobe: search (name, colour, tags, category), filter panel (colours, tags, sort), category
+      chips in the mockups' order, item count, new cards; all instant in the browser and kept in the
+      address; item page restyled (tags open the wardrobe filtered to them)
 - [ ] 9.5 Your own outfit categories (database) + Outfits page with collage cards; outfit page
 - [ ] 9.6 Plan: split view, slot board (dress takes the Top slot; first 2 accessories shown), Ask AI
 - [ ] 9.7 Calendar in the new style
