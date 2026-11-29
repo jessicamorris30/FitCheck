@@ -24,6 +24,7 @@ Fill in:
 
 - `JWT_SECRET`: a base64 string of at least 32 random bytes. The command to generate one is in `.env.example`.
 - `ANTHROPIC_API_KEY`: needed only for AI outfit suggestions.
+- `ADMIN_EMAILS` (optional): your local account's email, to try the admin pages (Phase 8). The account must have a confirmed email.
 
 The defaults for the database and Azurite already match `docker-compose.yml`.
 

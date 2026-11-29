@@ -6,6 +6,8 @@
   Runs infra/main.bicep with every setting the app needs. You type two secrets, hidden:
     - the database password (from your password manager)
     - the Claude API key of the "FitCheck prod" workspace
+  The admin email(s) (Phase 8) are kept from the running app, never typed or printed; to change
+  them, pass -AdminEmails.
   The script makes the rest itself:
     - a new JWT signing key (people stay signed in: their refresh tokens don't depend on it)
     - a new SMTP password for the "FitCheck SMTP sender" app (the old one stops working)
@@ -14,8 +16,9 @@
 .EXAMPLE
   .\infra\deploy-app.ps1                    # deploy the image of the latest commit on GitHub
   .\infra\deploy-app.ps1 -ImageTag 1fffe6a… # deploy a specific commit's image (e.g. to roll back)
+  .\infra\deploy-app.ps1 -AdminEmails "you@example.com" # change who the admin is
 #>
-param([string]$ImageTag)
+param([string]$ImageTag, [string]$AdminEmails)
 
 $ErrorActionPreference = "Continue" # az prints warnings on stderr; exit codes are checked instead
 Set-Location (Split-Path $PSScriptRoot -Parent)
@@ -67,7 +70,17 @@ if (-not $claudeKey.StartsWith("sk-ant-")) {
     if ((Read-Host "Use it anyway? (y/n)") -ne "y") { exit 1 }
 }
 
-# ---- 3. Secrets made here ----
+# ---- 3. The admin email(s): kept from the running app unless -AdminEmails is given ----
+if (-not $AdminEmails) {
+    $AdminEmails = az containerapp secret show -g $resourceGroup -n fitcheck --secret-name admin-emails `
+        --query value -o tsv --only-show-errors 2>$null
+    if ($LASTEXITCODE -ne 0) { $AdminEmails = "" }
+}
+if (-not $AdminEmails) {
+    Write-Host "No admin email is set, so the admin pages stay off. (Pass -AdminEmails to set one.)" -ForegroundColor Yellow
+}
+
+# ---- 4. Secrets made here ----
 $jwtSecret = New-RandomBase64 48
 
 $appId = az ad app list --display-name "FitCheck SMTP sender" --query "[0].appId" -o tsv --only-show-errors
@@ -78,7 +91,7 @@ $smtpUsername = "$acsName.$appId.$tenantId"
 $smtpPassword = az ad app credential reset --id $appId --display-name "smtp" --years 1 --query password -o tsv --only-show-errors
 if ($LASTEXITCODE -ne 0 -or -not $smtpPassword) { Stop-WithError "Couldn't create the SMTP password." }
 
-# ---- 4. Deploy ----
+# ---- 5. Deploy ----
 $parameters = @{
     '$schema'      = "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#"
     contentVersion = "1.0.0.0"
@@ -92,6 +105,7 @@ $parameters = @{
         anthropicApiKey       = @{ value = $claudeKey }
         smtpUsername          = @{ value = $smtpUsername }
         smtpPassword          = @{ value = $smtpPassword }
+        adminEmails           = @{ value = $AdminEmails }
     }
 }
 $parameterFile = Join-Path $env:TEMP "fitcheck-deploy-$([guid]::NewGuid()).json"
@@ -104,10 +118,10 @@ try {
     if ($LASTEXITCODE -ne 0) { Stop-WithError "The deployment failed (see the message above)." }
 } finally {
     Remove-Item $parameterFile -ErrorAction SilentlyContinue
-    $dbPassword = $claudeKey = $jwtSecret = $smtpPassword = $null
+    $dbPassword = $claudeKey = $jwtSecret = $smtpPassword = $AdminEmails = $null
 }
 
-# ---- 5. Wait for the app to start ----
+# ---- 6. Wait for the app to start ----
 Write-Host "Deployed. Waiting for the app to start at $appUrl (Java takes up to ~2 minutes)..."
 for ($i = 0; $i -lt 30; $i++) {
     try {

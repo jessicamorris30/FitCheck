@@ -65,7 +65,7 @@ Put saved outfits on specific days ("wear this on Friday"); several per day; pas
 - [x] 7.7 Polish and release v1.3: "Using your saved style" hint in the stylist panel, privacy note
       mentions the style notes
 
-## Phase 8: Admin (in progress)
+## Phase 8: Admin (done, v1.4)
 Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in the repo) AND confirmed.
 - [x] 8.1 Foundation: admin check, `/api/admin` hidden from everyone else (404 like an unknown page),
       frozen accounts cut off immediately (login, session refresh and every request), last login /
@@ -81,7 +81,8 @@ Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in
 - [x] 8.5 Monitoring: every AI call recorded with its tokens and estimated cost (V12 `ai_calls`), admin
       dashboard (users, content, AI requests and spend, 30-day spend chart, top AI users, system),
       audit log page; admin pages now open on the dashboard
-- [ ] 8.6 ADMIN_EMAILS in Azure, polish, release v1.4
+- [x] 8.6 Admin email as a secret Container Apps setting (kept by deploy-app.ps1, `-AdminEmails` to change),
+      2-step recovery steps in DEPLOYMENT.md, release v1.4
 
 ## Later
 - [x] Two tabs refreshing at the same moment (e.g. opening an email link in a new tab) no longer trip

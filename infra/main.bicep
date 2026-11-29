@@ -49,6 +49,10 @@ param smtpUsername string = ''
 @secure()
 param smtpPassword string = ''
 
+@secure()
+@description('Phase 8: email(s) of the admin account(s), comma-separated. A secret so it never appears in the public repo. Empty = no admin pages.')
+param adminEmails string = ''
+
 // ---------- Names ----------
 // Some names must be unique across ALL of Azure, so they get a short suffix that's random-looking
 // but always the same for this resource group (so re-running doesn't create duplicates).
@@ -233,14 +237,16 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (!empty(appImage)) {
         allowInsecure: false // http:// is redirected to https://
       }
       // Stored encrypted by Azure; the container sees them as environment variables.
-      secrets: [
+      secrets: concat([
         { name: 'db-password', value: postgresAdminPassword }
         { name: 'jwt-secret', value: jwtSecret }
         { name: 'storage-connection-string', value: storageConnectionString }
         { name: 'anthropic-api-key', value: anthropicApiKey }
         { name: 'smtp-username', value: smtpUsername }
         { name: 'smtp-password', value: smtpPassword }
-      ]
+      ], empty(adminEmails) ? [] : [
+        { name: 'admin-emails', value: adminEmails }
+      ])
     }
     template: {
       containers: [
@@ -251,7 +257,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (!empty(appImage)) {
             cpu: json('0.5')
             memory: '1Gi'
           }
-          env: [
+          env: concat([
             { name: 'SPRING_PROFILES_ACTIVE', value: 'prod' }
             { name: 'DB_URL', value: 'jdbc:postgresql://${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=require' }
             { name: 'POSTGRES_USER', value: postgresAdminUser }
@@ -266,7 +272,9 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (!empty(appImage)) {
             { name: 'MAIL_FROM', value: 'FitCheck <no-reply@${emailDomain}>' }
             { name: 'FRONTEND_URL', value: siteUrl }
             { name: 'CORS_ALLOWED_ORIGINS', value: siteUrl }
-          ]
+          ], empty(adminEmails) ? [] : [
+            { name: 'ADMIN_EMAILS', secretRef: 'admin-emails' }
+          ])
           probes: [
             {
               // Checked every 3 s so a visitor waiting on a cold start gets in as soon as the app is

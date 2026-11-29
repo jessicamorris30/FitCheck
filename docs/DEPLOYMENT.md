@@ -65,6 +65,42 @@ depend on the JWT key.
 | Database password | Generate a new one (see infra/README.md step 4), save it in your password manager, run `deploy-app.ps1` with it. The database and the app are updated together |
 | Storage account key | `az storage account keys renew -g rg-fitcheck -n <storage account> --key key1`, then `deploy-app.ps1` (photo links signed with the old key stop working within 15 minutes) |
 
+## Admin pages (Phase 8)
+
+**Who is admin.** The emails in the `admin-emails` Container Apps secret (the app's `ADMIN_EMAILS`
+setting, comma-separated). It's a secret so the admin's email never appears in this public repo.
+`deploy-app.ps1` keeps the current value on every deploy, without showing it. To change it:
+
+```powershell
+.\infra\deploy-app.ps1 -AdminEmails "you@example.com"
+```
+
+The account must also have a confirmed email and not be suspended. Removing an email from the
+setting removes admin access at once (it's checked on every request).
+
+**Turn on 2-step login straight away** after making someone admin: until it is on, anyone who
+knows that account's password could set it up with their own phone. Log in → Admin → scan the QR
+code → save the backup codes in your password manager.
+
+**Lost your phone?** Enter one of the backup codes instead of a 6-digit code, then go to
+Admin → Security and turn 2-step off and on again with the new phone.
+
+**Lost the phone *and* the backup codes?** Reset 2-step in the database (this only switches off
+2-step for that one account; you then set it up again at once):
+
+1. Allow your IP to reach the database: run the Bicep deployment with `adminIpAddress=<your IP>`
+   (see infra/README.md), or add a firewall rule in the portal (PostgreSQL server → Networking).
+2. Connect with `psql` (the password is in your password manager) and run:
+
+   ```sql
+   UPDATE users SET totp_secret = NULL, totp_pending_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL
+    WHERE email = '<admin email>';
+   DELETE FROM admin_recovery_codes WHERE user_id = (SELECT id FROM users WHERE email = '<admin email>');
+   ```
+3. Remove the firewall rule again, then log in → Admin → set up 2-step with the new phone.
+
+Everything an admin does is in Admin → Audit log (kept even after an account is deleted).
+
 ## When something goes wrong
 
 **You'll get an email** (to the address on the Azure account) when:
