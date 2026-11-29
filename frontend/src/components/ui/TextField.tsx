@@ -6,24 +6,28 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string
   /** Helpful text under the input when there's no error (e.g. "✓ Available"). */
   hint?: ReactNode
+  /** Phase 9 look: a bigger label and a rounder, taller input (the Add Item popup). */
+  large?: boolean
 }
 
 /** A labeled input with an optional error or hint below it. Reused by every form. */
-export default function TextField({ label, error, hint, className = '', ...inputProps }: TextFieldProps) {
+export default function TextField({ label, error, hint, large = false, className = '', ...inputProps }: TextFieldProps) {
   const id = useId() // unique id so the <label> is linked to its <input> (accessibility)
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+      <label htmlFor={id} className={large ? 'text-lg text-gray-900 sm:text-xl' : 'text-sm font-medium text-gray-700'}>
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : hint ? hintId : undefined}
-        className={`rounded-lg border px-3 py-2 text-gray-900 outline-none transition focus:ring-2 focus:ring-gray-900/20 ${
+        className={`border text-gray-900 outline-none transition focus:ring-2 focus:ring-gray-900/20 ${
+          large ? 'rounded-xl px-4 py-2.5 text-lg' : 'rounded-lg px-3 py-2'
+        } ${
           error ? 'border-red-400' : 'border-gray-300 focus:border-gray-900'
         } ${className}`}
         {...inputProps}

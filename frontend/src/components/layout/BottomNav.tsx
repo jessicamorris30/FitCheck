@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
+import { useAddItem } from '../../hooks/useAddItem'
 import { ChevronUpIcon, PlusIcon } from '../ui/icons'
 
 const LINKS: [to: string, label: string][] = [
@@ -19,7 +20,7 @@ const LINKS: [to: string, label: string][] = [
  */
 export default function BottomNav({ folded }: { folded: boolean }) {
   const location = useLocation()
-  const navigate = useNavigate()
+  const openAddItem = useAddItem()
   const [open, setOpen] = useState(false)
   const bar = useRef<HTMLElement>(null)
   const tab = useRef<HTMLButtonElement>(null)
@@ -52,8 +53,10 @@ export default function BottomNav({ folded }: { folded: boolean }) {
   }, [open])
 
   const hidden = folded && !open
-  // Until the Add Item popup (9.3): open the wardrobe's existing form.
-  const addItem = () => navigate('/wardrobe?add=1')
+  const addItem = () => {
+    setOpen(false)
+    openAddItem()
+  }
 
   const link = ({ isActive }: { isActive: boolean }) =>
     `flex h-full items-center justify-center px-1 text-[15px] font-bold whitespace-nowrap sm:text-xl lg:text-2xl ${

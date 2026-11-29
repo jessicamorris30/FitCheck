@@ -4,6 +4,7 @@ import { parseApiError } from '../../api/errors'
 import { EMPTY_DETAILS, toClothingDetails, type DetailsFormValues } from '../../lib/clothingForm'
 import type { ClothingItem } from '../../types'
 import Button from '../ui/Button'
+import { CameraIcon, CloseIcon } from '../ui/icons'
 import ClothingDetailsFields from './ClothingDetailsFields'
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -16,12 +17,15 @@ interface UploadClothingModalProps {
 }
 
 /**
- * "Add item" dialog: pick a photo, see a preview, fill in details, upload.
+ * The "Add Item" popup (Phase 9.3 look, from the mockups): photo on the left, details on the right
+ * (stacked on phones). Opened by the bottom bar's + from any page (AddItemContext).
  *
  * Uses the browser's built-in <dialog> element with showModal(), which gives us for free:
  * a dimmed backdrop, Esc to close, keyboard focus kept inside the dialog, and screen-reader
  * support. The parent only renders this component while it's open, so every opening starts
  * with an empty form.
+ *
+ * "Add or take photo": on phones, the file picker itself offers the camera or the photo library.
  */
 export default function UploadClothingModal({ onClose, onUploaded }: UploadClothingModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -68,14 +72,18 @@ export default function UploadClothingModal({ onClose, onUploaded }: UploadCloth
     setPreview(previewRef.current)
     setFile(picked)
 
-    // Suggest a name from the file name: "blue-jeans_2.jpg" → "Blue jeans 2".
-    if (picked && !details.name) setDetails((d) => ({ ...d, name: nameFromFile(picked.name) }))
+    // Suggest a name from the file name: "blue-jeans_2.jpg" → "Blue jeans 2". Phone camera names
+    // like "IMG_1234" aren't a useful name, so those are skipped.
+    if (picked && !details.name) {
+      const suggested = nameFromFile(picked.name)
+      if (!/^(img|dsc|pxl|photo|image)\b/i.test(suggested)) setDetails((d) => ({ ...d, name: suggested }))
+    }
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!file) {
-      setFieldErrors({ image: 'Please choose a photo' })
+      setFieldErrors({ image: 'Please add a photo' })
       return
     }
     setError(null)
@@ -101,85 +109,99 @@ export default function UploadClothingModal({ onClose, onUploaded }: UploadCloth
   return (
     <dialog
       ref={dialogRef}
+      aria-labelledby="add-item-title"
       onCancel={(e) => {
         e.preventDefault() // we close via React state instead of letting the browser do it
         if (!uploading) onClose()
       }}
       onClick={handleBackdropClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl p-0 shadow-xl backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-[2rem] border border-gray-300 bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/40"
     >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6 p-6">
-        <header className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Add to your wardrobe</h2>
+      <form onSubmit={handleSubmit} noValidate>
+        <header className="relative border-b border-gray-300 px-14 py-4 text-center">
+          <h2 id="add-item-title" className="text-2xl font-bold sm:text-4xl">
+            Add Item
+          </h2>
           <button
             type="button"
             onClick={onClose}
             disabled={uploading}
             aria-label="Close"
-            className="rounded-full p-1 text-2xl leading-none text-gray-400 hover:text-gray-900 disabled:opacity-40"
+            className="absolute top-1/2 right-4 grid size-10 -translate-y-1/2 place-items-center rounded-full text-charcoal hover:bg-gray-100 disabled:opacity-40"
           >
-            ×
+            <CloseIcon size={22} />
           </button>
         </header>
 
-        {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          {/* Photo picker + preview. The <label> makes the whole box clickable. */}
-          <div className="flex flex-col gap-1">
-            <label
-              className={`flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed text-center text-sm transition ${
-                fieldErrors.image ? 'border-red-400' : 'border-gray-300 hover:border-gray-900'
-              }`}
-            >
-              {preview ? (
-                <img src={preview} alt="Preview of the selected photo" className="h-full w-full object-cover" />
-              ) : (
-                <span className="px-4 text-gray-500">
-                  <span className="block text-3xl">📷</span>
-                  Click to choose a photo
-                  <span className="mt-1 block text-xs">JPEG, PNG or WebP, up to 10 MB</span>
-                </span>
-              )}
-              <input
-                type="file"
-                accept={ACCEPTED_TYPES.join(',')}
-                onChange={handleFileChange}
-                disabled={uploading}
-                className="sr-only"
-              />
-            </label>
-            {fieldErrors.image && <p className="text-sm text-red-600">{fieldErrors.image}</p>}
-            {preview && !uploading && <p className="text-center text-xs text-gray-500">Click the photo to change it</p>}
-          </div>
-
-          <ClothingDetailsFields values={details} onChange={setDetails} errors={fieldErrors} disabled={uploading} />
-        </div>
-
-        <footer className="flex flex-col gap-3">
-          {uploading && (
-            <div className="h-2 overflow-hidden rounded-full bg-gray-100" aria-label="Upload progress">
-              <div className="h-full bg-gray-900 transition-all" style={{ width: `${progress}%` }} />
-            </div>
+        <div className="flex flex-col gap-6 p-5 sm:p-8">
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-50 px-4 py-2 text-red-700">
+              {error}
+            </p>
           )}
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={uploading}
-              className="rounded-lg px-4 py-2 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40"
-            >
-              Cancel
-            </button>
-            <Button type="submit" loading={uploading}>
-              Upload
-            </Button>
+
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+            {/* Photo box. The <label> makes the whole box open the file picker (or camera, on phones). */}
+            {/* On wide screens the box is exactly as tall as the fields beside it. */}
+            <div className="flex flex-col gap-2">
+              <label
+                className={`relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-[1.75rem] border border-dashed text-center transition md:aspect-auto md:min-h-72 md:flex-1 ${
+                  fieldErrors.image ? 'border-red-400' : 'border-gray-400 hover:border-gray-900'
+                } ${preview ? 'bg-photo' : ''}`}
+              >
+                {preview ? (
+                  <>
+                    <img src={preview} alt="Preview of the selected photo" className="absolute inset-0 h-full w-full object-contain p-3" />
+                    {!uploading && (
+                      <span className="absolute bottom-3 rounded-full bg-white/90 px-3 py-1 text-sm text-gray-700 shadow-sm">
+                        Click to change the photo
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="flex flex-col items-center gap-2 px-4">
+                    <CameraIcon size={64} className="text-gray-900" />
+                    <span className="text-xl sm:text-2xl">Click to add or take photo</span>
+                    <span className="text-sm text-gray-600">JPEG, PNG or WebP, up to 10 MB</span>
+                  </span>
+                )}
+                <input
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(',')}
+                  onChange={handleFileChange}
+                  disabled={uploading}
+                  className="sr-only"
+                />
+              </label>
+              {fieldErrors.image && <p className="text-red-600">{fieldErrors.image}</p>}
+            </div>
+
+            <ClothingDetailsFields values={details} onChange={setDetails} errors={fieldErrors} disabled={uploading} />
           </div>
-        </footer>
+
+          <footer className="flex flex-col gap-3">
+            {uploading && (
+              <div
+                role="progressbar"
+                aria-label="Upload progress"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2 overflow-hidden rounded-full bg-gray-100"
+              >
+                <div className="bg-brand h-full transition-all" style={{ width: `${progress}%` }} />
+              </div>
+            )}
+            <div className="flex justify-end gap-3">
+              <Button type="button" variant="outline" onClick={onClose} disabled={uploading}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="brand" loading={uploading}>
+                Add item
+              </Button>
+            </div>
+          </footer>
+        </div>
       </form>
     </dialog>
   )

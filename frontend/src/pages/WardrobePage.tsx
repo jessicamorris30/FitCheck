@@ -5,9 +5,9 @@ import { parseApiError } from '../api/errors'
 import Button from '../components/ui/Button'
 import ClothingGrid, { ClothingGridSkeleton } from '../components/wardrobe/ClothingGrid'
 import CategoryFilter from '../components/wardrobe/CategoryFilter'
-import UploadClothingModal from '../components/wardrobe/UploadClothingModal'
 import { CATEGORIES, isCategory } from '../lib/categories'
 import type { ClothingCategory, ClothingItem } from '../types'
+import { useAddItem, useOnItemAdded } from '../hooks/useAddItem'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 /**
@@ -49,31 +49,15 @@ export default function WardrobePage() {
     }
   }, [category, requestKey])
 
-  const [uploadOpen, setUploadOpen] = useState(false)
+  // The Add Item popup lives in the layout (the bottom bar's + opens it from any page).
+  const openAddItem = useAddItem()
 
-  // The bottom bar's + sends people here with ?add=1: the form opens, and closing it tidies the address.
-  const wantsAdd = searchParams.get('add') === '1'
-  if (wantsAdd && !uploadOpen) setUploadOpen(true)
-  const closeUpload = useCallback(() => {
-    setUploadOpen(false)
-    setSearchParams(
-      (prev) => {
-        prev.delete('add')
-        return prev
-      },
-      { replace: true },
-    )
-  }, [setSearchParams])
-
-  // Show a freshly uploaded item immediately, at the top (newest first), without re-fetching.
+  // Show a freshly added item immediately, at the top (newest first), without re-fetching.
   // If a different category tab is selected, it doesn't belong in the current view.
-  const handleUploaded = useCallback(
-    (item: ClothingItem) => {
-      if (category && item.category !== category) return
-      setResult((prev) => (prev ? { ...prev, items: [item, ...prev.items] } : prev))
-    },
-    [category],
-  )
+  useOnItemAdded((item) => {
+    if (category && item.category !== category) return
+    setResult((prev) => (prev ? { ...prev, items: [item, ...prev.items] } : prev))
+  })
 
   const selectCategory = useCallback(
     (next: ClothingCategory | null) => {
@@ -96,11 +80,8 @@ export default function WardrobePage() {
             </p>
           )}
         </div>
-        <Button onClick={() => setUploadOpen(true)}>+ Add item</Button>
+        <Button onClick={openAddItem}>+ Add item</Button>
       </header>
-
-      {/* Only rendered while open, so each opening starts with an empty form. */}
-      {uploadOpen && <UploadClothingModal onClose={closeUpload} onUploaded={handleUploaded} />}
 
       <CategoryFilter value={category} onChange={selectCategory} />
 
@@ -116,7 +97,7 @@ export default function WardrobePage() {
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
           <p>{category ? `No ${categoryName} yet.` : 'Your wardrobe is empty. Upload your first piece of clothing to get started.'}</p>
-          <button onClick={() => setUploadOpen(true)} className="mt-3 font-medium text-gray-900 underline">
+          <button onClick={openAddItem} className="mt-3 font-medium text-gray-900 underline">
             Add an item
           </button>
         </div>

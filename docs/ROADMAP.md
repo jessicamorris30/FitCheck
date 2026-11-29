@@ -93,7 +93,9 @@ From the user's mockups (Home, Add Item, Wardrobe, Outfits, Plan, Calendar); oth
 - [x] 9.2 Top bar (logo, section name) + profile menu (account, admin, appearance, log out, version),
       bottom bar with the raised + (for now opens the wardrobe's add form), folded behind a ^ tab on
       every page but Home; Home ("Welcome back, …!") is now where you land after logging in
-- [ ] 9.3 Add Item popup from +
+- [x] 9.3 Add Item popup (from the mockup) on every page via the bottom bar's +: photo box (add or take
+      a photo), name, category chips, colour, tags; a short "added" note with a View link; the wardrobe
+      shows the new item at once
 - [ ] 9.4 Wardrobe: search, filters, chips, new cards; item page
 - [ ] 9.5 Your own outfit categories (database) + Outfits page with collage cards; outfit page
 - [ ] 9.6 Plan: split view, slot board (dress takes the Top slot; first 2 accessories shown), Ask AI
