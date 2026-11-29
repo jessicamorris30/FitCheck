@@ -13,6 +13,9 @@ erDiagram
   users ||--o{ clothing_items : owns
   users ||--o{ outfits : owns
   outfits ||--o{ outfit_items : contains
+  users ||--o{ outfit_categories : "makes"
+  outfits ||--o{ outfit_category_links : "is in"
+  outfit_categories ||--o{ outfit_category_links : "holds"
   clothing_items ||--o{ outfit_items : "used in"
   users ||--o{ planned_outfits : plans
   outfits ||--o{ planned_outfits : "planned on"
@@ -66,6 +69,16 @@ erDiagram
     uuid outfit_id PK,FK
     uuid clothing_item_id PK,FK
     int position
+  }
+  outfit_categories {
+    uuid id PK
+    uuid user_id FK
+    varchar name "unique per user, ignoring capitals"
+    int position
+  }
+  outfit_category_links {
+    uuid outfit_id PK,FK
+    uuid category_id PK,FK
   }
   planned_outfits {
     uuid id PK

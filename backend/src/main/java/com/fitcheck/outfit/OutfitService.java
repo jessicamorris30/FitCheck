@@ -5,6 +5,7 @@ import com.fitcheck.clothing.ClothingItemRepository;
 import com.fitcheck.clothing.dto.ClothingItemResponse;
 import com.fitcheck.common.exception.BadRequestException;
 import com.fitcheck.common.exception.NotFoundException;
+import com.fitcheck.outfit.dto.OutfitCategoryDtos.CategoryRef;
 import com.fitcheck.outfit.dto.OutfitRequest;
 import com.fitcheck.outfit.dto.OutfitResponse;
 import com.fitcheck.storage.BlobStorageService;
@@ -30,13 +31,15 @@ public class OutfitService {
     private final ClothingItemRepository clothing;
     private final UserRepository users;
     private final BlobStorageService storage;
+    private final OutfitCategoryService categories;
 
     public OutfitService(OutfitRepository outfits, ClothingItemRepository clothing, UserRepository users,
-            BlobStorageService storage) {
+            BlobStorageService storage, OutfitCategoryService categories) {
         this.outfits = outfits;
         this.clothing = clothing;
         this.users = users;
         this.storage = storage;
+        this.categories = categories;
     }
 
     /**
@@ -51,6 +54,9 @@ public class OutfitService {
         Outfit outfit = new Outfit(users.getReferenceById(ownerId), request.name(), request.notes());
         outfit.replaceItems(items);
         outfit.setAiPrompt(cleanPrompt(request.aiPrompt()));
+        if (request.categoryIds() != null) {
+            outfit.replaceCategories(categories.loadOwned(ownerId, request.categoryIds()));
+        }
         return toResponse(outfits.saveAndFlush(outfit));
     }
 
@@ -81,6 +87,9 @@ public class OutfitService {
         outfit.rename(request.name(), request.notes());
         outfit.replaceItems(items);
         outfit.setAiPrompt(cleanPrompt(request.aiPrompt())); // PUT replaces everything, this too
+        if (request.categoryIds() != null) { // left out: keep the current categories
+            outfit.replaceCategories(categories.loadOwned(ownerId, request.categoryIds()));
+        }
         outfit.markChanged();
         outfits.flush(); // write now so the response shows the final updatedAt
         return toResponse(outfit);
@@ -133,7 +142,8 @@ public class OutfitService {
         List<ClothingItemResponse> items = outfit.getClothingItems().stream()
                 .map(c -> ClothingItemResponse.from(c, storage))
                 .toList();
+        List<CategoryRef> refs = outfit.getCategories().stream().map(CategoryRef::from).toList();
         return new OutfitResponse(outfit.getId(), outfit.getName(), outfit.getNotes(), outfit.getAiPrompt(), items,
-                outfit.getCreatedAt(), outfit.getUpdatedAt());
+                refs, outfit.getCreatedAt(), outfit.getUpdatedAt());
     }
 }

@@ -32,7 +32,7 @@ export function ChipRow({ label, children, className = '' }: { label: string; ch
     <div
       role="group"
       aria-label={label}
-      className={`-mx-1 flex gap-2 overflow-x-auto px-1 pt-0.5 pb-2 [scrollbar-width:thin] ${className}`}
+      className={`-mx-1 flex items-start gap-2 overflow-x-auto px-1 pt-0.5 pb-2 [scrollbar-width:thin] ${className}`}
     >
       {children}
     </div>

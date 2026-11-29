@@ -64,8 +64,21 @@ export interface Outfit {
   aiPrompt: string | null
   /** The outfit's clothing items, in order. */
   items: ClothingItem[]
+  /** Your own categories it's in, in your order (Phase 9.5). */
+  categories: OutfitCategoryRef[]
   createdAt: string
   updatedAt: string
+}
+
+/** One of your own outfit categories, as part of an outfit. */
+export interface OutfitCategoryRef {
+  id: string
+  name: string
+}
+
+/** One of your own outfit categories (/api/outfit-categories), with how many outfits are in it. */
+export interface OutfitCategory extends OutfitCategoryRef {
+  outfitCount: number
 }
 
 // ---- Outfit calendar (/api/calendar) ----

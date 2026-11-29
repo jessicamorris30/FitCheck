@@ -74,11 +74,20 @@ The logged-in user's own style, used by the AI stylist. Every answer is the whol
 |---|---|---|---|
 | GET | `/outfits` | none | `OutfitResponse[]` |
 | GET | `/outfits/{id}` | none | `OutfitResponse` |
-| POST | `/outfits` | `{ name, notes?, itemIds[], aiPrompt? }` | `201 OutfitResponse` |
-| PUT | `/outfits/{id}` | `{ name, notes?, itemIds[], aiPrompt? }` (replaces everything) | `OutfitResponse` |
+| POST | `/outfits` | `{ name, notes?, itemIds[], aiPrompt?, categoryIds? }` | `201 OutfitResponse` |
+| PUT | `/outfits/{id}` | `{ name, notes?, itemIds[], aiPrompt?, categoryIds? }` (replaces everything; `categoryIds` left out = unchanged) | `OutfitResponse` |
 | DELETE | `/outfits/{id}` | none | `204` (clothes are not affected) |
 
-`OutfitResponse`: `{ id, name, notes, aiPrompt, items: ClothingItemResponse[], createdAt, updatedAt }`. `aiPrompt` is set when the outfit came from the AI stylist.
+`OutfitResponse`: `{ id, name, notes, aiPrompt, items: ClothingItemResponse[], categories: [{ id, name }], createdAt, updatedAt }`. `aiPrompt` is set when the outfit came from the AI stylist. `categories` are your own, in your order.
+
+**Your outfit categories (Phase 9.5).** Each person makes their own ("Work", "Date night"...). An outfit can be in several. `categoryIds` on an outfit must all be yours (else `400` "One or more categories aren't yours"); `[]` takes it out of all of them.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/outfit-categories` | none | `[{ id, name, outfitCount }]` in your order |
+| POST | `/outfit-categories` | `{ name }` (1-40 characters; extra spaces removed) | `201 { id, name, outfitCount }`; `409` if you already have one by that name (capitals don't count); `400` at 50 |
+| PATCH | `/outfit-categories/{id}` | `{ name }` | the category; `404` not yours, `409` name taken |
+| DELETE | `/outfit-categories/{id}` | none | `204`; its outfits are kept |
 
 ## Calendar
 

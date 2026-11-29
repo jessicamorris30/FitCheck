@@ -17,12 +17,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface OutfitRepository extends JpaRepository<Outfit, UUID> {
 
     /** All of an owner's outfits, most recently changed first. */
-    @EntityGraph(attributePaths = {"items", "items.clothingItem"})
+    @EntityGraph(attributePaths = {"items", "items.clothingItem", "categories"})
     List<Outfit> findAllByOwner_IdOrderByUpdatedAtDesc(UUID ownerId);
 
     /** One outfit, only if it belongs to this owner. */
-    @EntityGraph(attributePaths = {"items", "items.clothingItem"})
+    @EntityGraph(attributePaths = {"items", "items.clothingItem", "categories"})
     Optional<Outfit> findByIdAndOwner_Id(UUID id, UUID ownerId);
 
     long countByOwner_Id(UUID ownerId);
+
+    /** The outfits in one category (to take them out of it before it's deleted). */
+    List<Outfit> findAllByCategories_Id(UUID categoryId);
 }

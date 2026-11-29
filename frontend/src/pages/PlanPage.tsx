@@ -44,6 +44,7 @@ export default function PlanPage({ existing }: PlanPageProps) {
   const [notes, setNotes] = useState(existing?.notes ?? '')
   /** Set when the outfit came from an AI suggestion; saved with it and shown as "✨ AI". */
   const [aiPrompt, setAiPrompt] = useState<string | null>(existing?.aiPrompt ?? null)
+  const [categoryIds, setCategoryIds] = useState<string[]>(existing?.categories.map((c) => c.id) ?? [])
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -112,7 +113,7 @@ export default function PlanPage({ existing }: PlanPageProps) {
     setSaving(true)
     setError(null)
     setFieldErrors({})
-    const input = { name, notes, itemIds: items.map((i) => i.id), aiPrompt }
+    const input = { name, notes, itemIds: items.map((i) => i.id), aiPrompt, categoryIds }
     try {
       if (existing) {
         const saved = await updateOutfit(existing.id, input)
@@ -189,6 +190,8 @@ export default function PlanPage({ existing }: PlanPageProps) {
           notes={notes}
           onNameChange={setName}
           onNotesChange={setNotes}
+          categoryIds={categoryIds}
+          onCategoriesChange={setCategoryIds}
           onSubmit={save}
           itemCount={items.length}
           saving={saving}

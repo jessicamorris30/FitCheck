@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
@@ -17,9 +19,13 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -85,6 +91,14 @@ public class Outfit implements Persistable<UUID> {
     @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
     private List<OutfitItem> items = new ArrayList<>();
+
+    /** The person's own categories this outfit is in (Phase 9.5), via outfit_category_links. */
+    @ManyToMany
+    @JoinTable(
+            name = "outfit_category_links",
+            joinColumns = @JoinColumn(name = "outfit_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id"))
+    private Set<OutfitCategory> categories = new LinkedHashSet<>();
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -156,6 +170,27 @@ public class Outfit implements Persistable<UUID> {
         // Put the list in the new order (same row objects, so no inserts for kept items).
         items.clear();
         items.addAll(next);
+    }
+
+    /**
+     * Puts the outfit in exactly these categories. Kept ones stay as they are (retainAll, then add
+     * the new ones), so only real changes reach outfit_category_links.
+     */
+    public void replaceCategories(Collection<OutfitCategory> next) {
+        categories.retainAll(next);
+        categories.addAll(next);
+    }
+
+    /** Takes the outfit out of one category (before that category is deleted). */
+    public void removeCategory(OutfitCategory category) {
+        categories.remove(category);
+    }
+
+    /** Its categories, in the person's order. */
+    public List<OutfitCategory> getCategories() {
+        return categories.stream()
+                .sorted(Comparator.comparingInt(OutfitCategory::getPosition).thenComparing(OutfitCategory::getName))
+                .toList();
     }
 
     /** The clothing items in order. */

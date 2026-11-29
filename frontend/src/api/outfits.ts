@@ -11,6 +11,20 @@ export interface OutfitInput {
   itemIds: string[]
   /** The AI prompt this outfit came from, if any (kept on edits too). */
   aiPrompt?: string | null
+  /** Your categories for it. Leave out to keep the current ones when editing. */
+  categoryIds?: string[]
+}
+
+/** The input that saves an outfit exactly as it is, with only the given changes. */
+export function outfitInput(outfit: Outfit, changes: Partial<OutfitInput> = {}): OutfitInput {
+  return {
+    name: outfit.name,
+    notes: outfit.notes ?? undefined,
+    itemIds: outfit.items.map((i) => i.id),
+    aiPrompt: outfit.aiPrompt,
+    categoryIds: outfit.categories.map((c) => c.id),
+    ...changes,
+  }
 }
 
 /** Maximum items in one outfit (matches the backend's Outfit.MAX_ITEMS). */

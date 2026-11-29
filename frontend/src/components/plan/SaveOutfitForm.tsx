@@ -1,4 +1,6 @@
 import { useId, type FormEvent } from 'react'
+import { useOutfitCategories } from '../../hooks/useOutfitCategories'
+import CategoryPicker from '../outfits/CategoryPicker'
 import Button from '../ui/Button'
 import TextField from '../ui/TextField'
 
@@ -7,6 +9,9 @@ interface SaveOutfitFormProps {
   notes: string
   onNameChange: (name: string) => void
   onNotesChange: (notes: string) => void
+  /** Your categories for this outfit (Phase 9.5). */
+  categoryIds: string[]
+  onCategoriesChange: (ids: string[]) => void
   onSubmit: () => void
   /** How many items the outfit has; saving needs at least one. */
   itemCount: number
@@ -28,6 +33,8 @@ export default function SaveOutfitForm({
   notes,
   onNameChange,
   onNotesChange,
+  categoryIds,
+  onCategoriesChange,
   onSubmit,
   itemCount,
   saving,
@@ -36,6 +43,7 @@ export default function SaveOutfitForm({
   submitLabel = 'Save outfit',
 }: SaveOutfitFormProps) {
   const notesId = useId()
+  const { categories, create } = useOutfitCategories()
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -78,6 +86,14 @@ export default function SaveOutfitForm({
         />
         {fieldErrors.notes && <p className="text-sm text-red-600">{fieldErrors.notes}</p>}
       </div>
+
+      <CategoryPicker
+        categories={categories}
+        selectedIds={categoryIds}
+        onChange={onCategoriesChange}
+        onCreate={create}
+        disabled={saving}
+      />
 
       {fieldErrors.itemIds && <p className="text-sm text-red-600">{fieldErrors.itemIds}</p>}
 

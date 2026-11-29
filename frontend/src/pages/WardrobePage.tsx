@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listClothing } from '../api/clothing'
 import { parseApiError } from '../api/errors'
@@ -9,6 +9,7 @@ import ClothingGrid, { ClothingGridSkeleton } from '../components/wardrobe/Cloth
 import WardrobeFilters from '../components/wardrobe/WardrobeFilters'
 import { useAddItem, useOnItemAdded } from '../hooks/useAddItem'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSearchText } from '../hooks/useSearchText'
 import { activeFilterCount, applyQuery, filterOptions, readQuery, writeQuery, type WardrobeQuery } from '../lib/wardrobeFilters'
 import type { ClothingItem } from '../types'
 
@@ -55,30 +56,8 @@ export default function WardrobePage() {
     [setSearchParams],
   )
 
-  // The search box keeps its own text and filters as you type; the address is updated once typing
-  // pauses. (Updating it on every letter lets a late, older address overwrite newer typing.)
-  // If the address changes some other way (Back, "Show everything"), the box follows it.
-  const [text, setText] = useState(query.q)
-  const [seenQ, setSeenQ] = useState(query.q)
-  if (query.q !== seenQ) {
-    setSeenQ(query.q)
-    setText(query.q)
-  }
-  const typing = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(typing.current), [])
-  const search = (q: string) => {
-    setText(q)
-    clearTimeout(typing.current)
-    typing.current = setTimeout(() => {
-      setSeenQ(q)
-      // Only touch ?q= on the address as it is NOW (read from the browser: React Router's own copy
-      // in this callback is from when the timer started), so a chip tapped meanwhile is kept.
-      const next = new URLSearchParams(window.location.search)
-      if (q) next.set('q', q)
-      else next.delete('q')
-      setSearchParams(next, { replace: true })
-    }, 250)
-  }
+  // The search box (filters as you type; ?q= follows once typing pauses).
+  const [text, search] = useSearchText()
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const shown = useMemo(() => applyQuery(all, { ...query, q: text }), [all, query, text])
