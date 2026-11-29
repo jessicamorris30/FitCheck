@@ -37,7 +37,7 @@ export default function CalendarPage() {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Calendar</h1>
+        <h1 className="sr-only">Calendar</h1>
         <nav aria-label="Calendar view" className="flex rounded-lg bg-gray-100 p-1">
           {view === 'week' ? (
             <span aria-current="page" className={tab(true)}>

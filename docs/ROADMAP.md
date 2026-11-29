@@ -90,7 +90,9 @@ From the user's mockups (Home, Add Item, Wardrobe, Outfits, Plan, Calendar); oth
       free match to the mockups' Corporative; self-hosted), coral -> peach brand colours and gradients
       (a deeper "strong" one where white text sits on it), icons, chips, search bar, item card, gradient
       buttons; `/dev/style` page in development to check them in light and dark
-- [ ] 9.2 Header + profile menu, bottom bar with + and the fold-away ^ tab, Home ("Welcome back, …!")
+- [x] 9.2 Top bar (logo, section name) + profile menu (account, admin, appearance, log out, version),
+      bottom bar with the raised + (for now opens the wardrobe's add form), folded behind a ^ tab on
+      every page but Home; Home ("Welcome back, …!") is now where you land after logging in
 - [ ] 9.3 Add Item popup from +
 - [ ] 9.4 Wardrobe: search, filters, chips, new cards; item page
 - [ ] 9.5 Your own outfit categories (database) + Outfits page with collage cards; outfit page

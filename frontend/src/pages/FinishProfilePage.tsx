@@ -29,7 +29,7 @@ export default function FinishProfilePage() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from
-  const destination = from ? from.pathname + (from.search ?? '') : '/wardrobe'
+  const destination = from ? from.pathname + (from.search ?? '') : '/'
 
   const [profile, setProfile] = useState<ProfileInput>(() => ({
     firstName: user?.firstName ?? '',

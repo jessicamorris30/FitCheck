@@ -13,6 +13,7 @@ import AdminRoute from './routes/AdminRoute.tsx'
 import Layout from './components/layout/Layout.tsx'
 import ClothingDetailPage from './pages/ClothingDetailPage.tsx'
 import FinishProfilePage from './pages/FinishProfilePage.tsx'
+import HomePage from './pages/HomePage.tsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.tsx'
@@ -54,7 +55,7 @@ function AppRoutes() {
         {/* Logged in, but without the navigation bar: nothing else is usable until it's done. */}
         <Route path="/finish-profile" element={<FinishProfilePage />} />
         <Route element={<Layout />}>
-          <Route index element={<Navigate to="/wardrobe" replace />} />
+          <Route index element={<HomePage />} />
           <Route path="/wardrobe" element={<WardrobePage />} />
           <Route path="/wardrobe/:id" element={<ClothingDetailPage />} />
           <Route path="/plan" element={<PlanPage />} />

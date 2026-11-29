@@ -18,7 +18,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const navState = location.state as { from?: { pathname: string }; accountDeleted?: boolean } | null
-  const from = navState?.from?.pathname ?? '/wardrobe'
+  const from = navState?.from?.pathname ?? '/'
   const accountDeleted = navState?.accountDeleted === true
 
   // "Controlled" inputs: React state is the source of truth for what's typed.

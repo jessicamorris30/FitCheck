@@ -51,6 +51,20 @@ export default function WardrobePage() {
 
   const [uploadOpen, setUploadOpen] = useState(false)
 
+  // The bottom bar's + sends people here with ?add=1: the form opens, and closing it tidies the address.
+  const wantsAdd = searchParams.get('add') === '1'
+  if (wantsAdd && !uploadOpen) setUploadOpen(true)
+  const closeUpload = useCallback(() => {
+    setUploadOpen(false)
+    setSearchParams(
+      (prev) => {
+        prev.delete('add')
+        return prev
+      },
+      { replace: true },
+    )
+  }, [setSearchParams])
+
   // Show a freshly uploaded item immediately, at the top (newest first), without re-fetching.
   // If a different category tab is selected, it doesn't belong in the current view.
   const handleUploaded = useCallback(
@@ -74,7 +88,7 @@ export default function WardrobePage() {
     <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Your wardrobe</h1>
+          <h1 className="sr-only">Your wardrobe</h1>
           {!loading && !error && (
             <p className="text-sm text-gray-500">
               {items.length} {items.length === 1 ? 'item' : 'items'}
@@ -86,7 +100,7 @@ export default function WardrobePage() {
       </header>
 
       {/* Only rendered while open, so each opening starts with an empty form. */}
-      {uploadOpen && <UploadClothingModal onClose={() => setUploadOpen(false)} onUploaded={handleUploaded} />}
+      {uploadOpen && <UploadClothingModal onClose={closeUpload} onUploaded={handleUploaded} />}
 
       <CategoryFilter value={category} onChange={selectCategory} />
 

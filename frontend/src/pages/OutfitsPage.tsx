@@ -17,7 +17,7 @@ export default function OutfitsPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Your outfits</h1>
+        <h1 className="sr-only">Your outfits</h1>
         <Link to="/plan" className="rounded-lg bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-700">
           + New outfit
         </Link>

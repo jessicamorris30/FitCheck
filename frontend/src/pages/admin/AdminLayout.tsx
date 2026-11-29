@@ -10,7 +10,7 @@ export default function AdminLayout() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">🔐 Admin</h1>
+        <h1 className="sr-only">Admin</h1>
         <nav aria-label="Admin sections" className="flex rounded-lg bg-gray-100 p-1">
           <NavLink to="/admin/dashboard" className={tab}>
             Dashboard

@@ -25,7 +25,7 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (loading) return <FullPageSpinner />
-  if (user) return <Navigate to="/wardrobe" replace />
+  if (user) return <Navigate to="/" replace />
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -42,7 +42,7 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       await register({ ...profile, email, password })
-      navigate('/wardrobe', { replace: true })
+      navigate('/', { replace: true })
     } catch (err) {
       const parsed = parseApiError(err)
       setError(parsed.message)
