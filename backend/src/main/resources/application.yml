@@ -108,3 +108,10 @@ fitcheck:
     # Opus 5.5's default is medium too, but we say it explicitly so changing models can't silently change cost.
     effort: medium
     daily-limit: 20
+    # For the admin cost overview only (an ESTIMATE; the Claude Console has the real bill).
+    # US dollars per million tokens for the model above (claude-opus-5-5). Update if prices change.
+    pricing:
+      input-per-million: 4.00
+      output-per-million: 20.00
+      cache-write-per-million: 5.00
+      cache-read-per-million: 0.20

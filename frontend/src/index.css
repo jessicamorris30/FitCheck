@@ -13,6 +13,12 @@
   --color-snow: #fff;
 }
 
+/* Admin dashboard chart (Phase 8.5): one series, checked with the dataviz palette validator
+   (lightness band, chroma, contrast >= 3:1) against these exact page backgrounds. */
+:root {
+  --chart-ai: #6d28d9;
+}
+
 /* Every page gets its colours from here, in both modes. */
 body {
   background-color: var(--color-white);
@@ -28,6 +34,7 @@ body {
  */
 :root.dark {
   color-scheme: dark; /* native parts too: date pickers, scrollbars, form controls */
+  --chart-ai: #8b5cf6; /* its own dark-mode step (validated on the dark background), not a flip */
 
   --color-white: oklch(19% 0.008 264);
   --color-gray-50: oklch(21.5% 0.009 264);

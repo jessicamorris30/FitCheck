@@ -55,6 +55,27 @@ public final class StylistModels {
     public record Suggestion(String title, List<UUID> itemIds, String reasoning) {
     }
 
-    public record SuggestionResult(List<Suggestion> suggestions) {
+    /**
+     * @param usage what the call cost in tokens (Phase 8.5); null from fakes and older callers
+     */
+    public record SuggestionResult(List<Suggestion> suggestions, Usage usage) {
+
+        public SuggestionResult(List<Suggestion> suggestions) {
+            this(suggestions, null);
+        }
+    }
+
+    /**
+     * Tokens one Claude call used, as the API reported them (Phase 8.5: cost tracking).
+     * Thinking tokens are billed as output and included in {@code outputTokens}.
+     *
+     * @param model the model that actually answered (a refusal fallback may differ from the configured one)
+     */
+    public record Usage(String model, long inputTokens, long outputTokens, long cacheReadTokens,
+            long cacheWriteTokens) {
+    }
+
+    /** Claude's private style notes (null: nothing usable to describe) and what writing them cost. */
+    public record StyleNotes(String notes, Usage usage) {
     }
 }

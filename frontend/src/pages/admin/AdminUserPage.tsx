@@ -12,25 +12,13 @@ import {
 } from '../../api/admin'
 import { parseApiError } from '../../api/errors'
 import { needsTwoStep, useAdminGate } from '../../components/admin/AdminGate'
+import { ACTIONS } from '../../components/admin/auditActions'
 import ConfirmActionDialog, { type ConfirmAction } from '../../components/admin/ConfirmActionDialog'
 import UserBadges, { displayName } from '../../components/admin/UserBadges'
 import { useAuth } from '../../hooks/useAuth'
 import { dateTime, timeAgo } from '../../lib/time'
 
 /** Audit codes → words for the history list. */
-const ACTIONS: Record<string, string> = {
-  FREEZE: 'Suspended',
-  UNFREEZE: 'Unsuspended',
-  FORCE_PASSWORD_RESET: 'Password reset forced',
-  SIGN_OUT_EVERYWHERE: 'Signed out everywhere',
-  RESEND_CONFIRMATION: 'Confirmation email resent',
-  DELETE_ACCOUNT: 'Account deleted',
-  '2FA_ENABLED': '2-step login turned on',
-  '2FA_DISABLED': '2-step login turned off',
-  '2FA_BACKUP_CODE_USED': 'Backup code used',
-  '2FA_BACKUP_CODES_RENEWED': 'New backup codes made',
-}
-
 /** /admin/users/:id: one account in full, its actions, and what admins have done to it. */
 export default function AdminUserPage() {
   const { id = '' } = useParams()

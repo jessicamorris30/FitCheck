@@ -1,10 +1,13 @@
 package com.fitcheck.style;
 
 import com.fitcheck.admin.AdminAccess;
+import com.fitcheck.ai.AiCall;
+import com.fitcheck.ai.AiCallLog;
 import com.fitcheck.storage.BlobStorageService;
 import com.fitcheck.stylist.AiRefusedException;
 
 import com.fitcheck.stylist.StylistClient;
+import com.fitcheck.stylist.StylistModels.StyleNotes;
 import com.fitcheck.stylist.StylistModels.StyleSample;
 import com.fitcheck.user.User;
 import com.fitcheck.user.UserRepository;
@@ -70,10 +73,11 @@ public class StyleDescriber {
     private final Clock clock;
     private final Duration delay;
     private final AdminAccess adminAccess;
+    private final AiCallLog aiCalls;
 
     public StyleDescriber(UserStyleRepository styles, StyleImageRepository photos, UserRepository users,
             BlobStorageService storage, StylistClient stylist, PlatformTransactionManager transactions, Clock clock,
-            @Value("${fitcheck.style.describe-delay:5s}") Duration delay, AdminAccess adminAccess) {
+            @Value("${fitcheck.style.describe-delay:5s}") Duration delay, AdminAccess adminAccess, AiCallLog aiCalls) {
         this.styles = styles;
         this.photos = photos;
         this.users = users;
@@ -83,6 +87,7 @@ public class StyleDescriber {
         this.clock = clock;
         this.delay = delay;
         this.adminAccess = adminAccess;
+        this.aiCalls = aiCalls;
     }
 
     /** After a style change is saved: wait a moment (more changes may follow), then write the notes. */
@@ -159,7 +164,9 @@ public class StyleDescriber {
         boolean refused = false;
         try {
             List<byte[]> images = plan.photoBlobs().stream().map(storage::download).toList();
-            notes = stylist.describeStyle(new StyleSample(images, plan.note()));
+            StyleNotes written = stylist.describeStyle(new StyleSample(images, plan.note()));
+            aiCalls.record(userId, AiCall.Kind.STYLE_NOTES, written.usage()); // for the admin cost overview
+            notes = written.notes();
         } catch (AiRefusedException e) {
             // Declined (e.g. the photos aren't something it will describe): store "no notes" for
             // this version, so it isn't retried on every request.

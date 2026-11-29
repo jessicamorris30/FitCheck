@@ -35,7 +35,7 @@ public class NotConfiguredStylistClient implements StylistClient {
     }
 
     @Override
-    public String describeStyle(StylistModels.StyleSample sample) {
+    public StylistModels.StyleNotes describeStyle(StylistModels.StyleSample sample) {
         throw new AiUnavailableException(MESSAGE);
     }
 }

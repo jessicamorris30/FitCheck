@@ -98,4 +98,5 @@ erDiagram
 - **Ownership:** every user-owned table has a `user_id`. Every query in a service must filter by the current user's ID.
 - **Cascades:** deleting a user deletes their tokens, items and outfits. Deleting a clothing item removes it from outfits. The backend must delete the matching blobs in Azure.
 - **Images:** only `blob_name` is stored. Image URLs are generated per request as short-lived SAS links.
+- **AI calls** (`ai_calls`, V12): one row per Claude call with its tokens and estimated cost, for the admin dashboard. `user_id` becomes NULL when the account is deleted, so the totals still add up.
 - **Categories:** the `CHECK` constraint must match the `ClothingCategory` Java enum and the TypeScript type.

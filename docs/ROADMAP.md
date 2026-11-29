@@ -78,7 +78,9 @@ Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in
 - [x] 8.4 Admin screens: Admin link (admins only; anyone else sees "page not found"), 2-step setup with
       QR code and backup codes, code screen, users list (search/filter/sort/pages, table + phone cards),
       user page with confirmed actions and admin history, Security tab
-- [ ] 8.5 Monitoring: AI tokens and estimated cost, dashboard, audit log view
+- [x] 8.5 Monitoring: every AI call recorded with its tokens and estimated cost (V12 `ai_calls`), admin
+      dashboard (users, content, AI requests and spend, 30-day spend chart, top AI users, system),
+      audit log page; admin pages now open on the dashboard
 - [ ] 8.6 ADMIN_EMAILS in Azure, polish, release v1.4
 
 ## Later

@@ -18,7 +18,9 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.OutputConfig;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fitcheck.config.AiProperties;
+import com.fitcheck.stylist.StylistModels.StyleNotes;
 import com.fitcheck.stylist.StylistModels.StyleSample;
+import com.fitcheck.stylist.StylistModels.Usage;
 import com.fitcheck.stylist.StylistModels.Suggestion;
 import com.fitcheck.stylist.StylistModels.SuggestionRequest;
 import com.fitcheck.stylist.StylistModels.SuggestionResult;
@@ -180,7 +182,7 @@ public class ClaudeStylistClient implements StylistClient, DisposableBean {
                 .orElseThrow(() -> new AiUnavailableException("Claude returned no answer"));
 
         return new SuggestionResult(answer.suggestions() == null ? List.of()
-                : answer.suggestions().stream().map(a -> toSuggestion(a, wardrobe)).toList());
+                : answer.suggestions().stream().map(a -> toSuggestion(a, wardrobe)).toList(), usageOf(response));
     }
 
     /**
@@ -301,7 +303,7 @@ public class ClaudeStylistClient implements StylistClient, DisposableBean {
     }
 
     @Override
-    public String describeStyle(StyleSample sample) {
+    public StyleNotes describeStyle(StyleSample sample) {
         List<BetaContentBlockParam> blocks = new ArrayList<>();
         List<byte[]> photos = sample.photosJpeg() == null ? List.of() : sample.photosJpeg();
         blocks.add(BetaContentBlockParam.ofText(photos.isEmpty()
@@ -356,10 +358,11 @@ public class ClaudeStylistClient implements StylistClient, DisposableBean {
                 .map(typed -> typed.text())
                 .findFirst()
                 .orElseThrow(() -> new AiUnavailableException("Claude returned no answer"));
+        Usage used = usageOf(response);
         if (!answer.hasStyleInfo() || answer.notes() == null || answer.notes().isBlank()) {
-            return null;
+            return new StyleNotes(null, used);
         }
-        return answer.notes().trim();
+        return new StyleNotes(answer.notes().trim(), used);
     }
 
     /**
@@ -374,6 +377,13 @@ public class ClaudeStylistClient implements StylistClient, DisposableBean {
         log.info("Outfit suggestions: {} wardrobe items | input tokens: {} total = {} cache-write + {} cache-read + {} uncached | {} output tokens | stop={}",
                 items, written + read + usage.inputTokens(), written, read, usage.inputTokens(), usage.outputTokens(),
                 response.stopReason().map(Object::toString).orElse("?"));
+    }
+
+    /** The tokens a call used, for the admin cost overview (Phase 8.5). */
+    private static Usage usageOf(StructuredMessage<?> response) {
+        var usage = response.usage();
+        return new Usage(response.model().asString(), usage.inputTokens(), usage.outputTokens(),
+                usage.cacheReadInputTokens().orElse(0L), usage.cacheCreationInputTokens().orElse(0L));
     }
 
     /** Called by Spring at shutdown: closes the SDK's connection pool and threads. */

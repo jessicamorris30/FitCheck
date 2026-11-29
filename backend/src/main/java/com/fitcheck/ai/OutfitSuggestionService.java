@@ -51,10 +51,11 @@ public class OutfitSuggestionService {
     private final StylistClient stylist;
     private final AiUsageService usageService;
     private final StyleNotesLookup styleNotes;
+    private final AiCallLog aiCalls;
 
     public OutfitSuggestionService(ClothingItemRepository clothing, BlobStorageService storage,
             ThumbnailCache thumbnails, ThumbnailService imageResizer, StylistClient stylist,
-            AiUsageService usageService, StyleNotesLookup styleNotes) {
+            AiUsageService usageService, StyleNotesLookup styleNotes, AiCallLog aiCalls) {
         this.clothing = clothing;
         this.storage = storage;
         this.thumbnails = thumbnails;
@@ -62,6 +63,7 @@ public class OutfitSuggestionService {
         this.stylist = stylist;
         this.usageService = usageService;
         this.styleNotes = styleNotes;
+        this.aiCalls = aiCalls;
     }
 
     /** Largest side of an inspiration photo sent to Claude. Bigger costs more and adds nothing. */
@@ -112,6 +114,7 @@ public class OutfitSuggestionService {
             List<WardrobeEntry> wardrobe = items.stream().map(this::toEntry).toList();
             SuggestionResult result = stylist.suggest(
                     new SuggestionRequest(wardrobe, hasPrompt ? prompt.trim() : null, inspirationJpeg, notes));
+            aiCalls.record(ownerId, AiCall.Kind.SUGGESTION, result.usage()); // for the admin cost overview
 
             // 5. Never trust the answer blindly: keep only ids that really are this user's items.
             //    (Claude only sees this user's items, but checking costs nothing and protects against

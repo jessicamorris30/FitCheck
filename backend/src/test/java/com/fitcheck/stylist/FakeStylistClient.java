@@ -47,9 +47,10 @@ public class FakeStylistClient implements StylistClient {
     public int describeCalls;
 
     @Override
-    public String describeStyle(com.fitcheck.stylist.StylistModels.StyleSample sample) {
+    public com.fitcheck.stylist.StylistModels.StyleNotes describeStyle(com.fitcheck.stylist.StylistModels.StyleSample sample) {
         lastStyleSample = sample;
         describeCalls++;
-        return styleAnswer.apply(sample);
+        return new com.fitcheck.stylist.StylistModels.StyleNotes(styleAnswer.apply(sample),
+                new com.fitcheck.stylist.StylistModels.Usage("fake-model", 1000, 200, 0, 0));
     }
 }

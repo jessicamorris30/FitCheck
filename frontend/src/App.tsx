@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AccountPage from './pages/AccountPage.tsx'
 import CalendarPage from './pages/CalendarPage.tsx'
 import AdminGate from './components/admin/AdminGate.tsx'
+import AdminAuditPage from './pages/admin/AdminAuditPage.tsx'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage.tsx'
 import AdminLayout from './pages/admin/AdminLayout.tsx'
 import AdminSecurityPage from './pages/admin/AdminSecurityPage.tsx'
 import AdminUserPage from './pages/admin/AdminUserPage.tsx'
@@ -60,9 +62,11 @@ function AppRoutes() {
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminGate />}>
               <Route element={<AdminLayout />}>
-                <Route index element={<Navigate to="/admin/users" replace />} />
+                <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboardPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="users/:id" element={<AdminUserPage />} />
+                <Route path="audit" element={<AdminAuditPage />} />
                 <Route path="security" element={<AdminSecurityPage />} />
               </Route>
             </Route>

@@ -147,6 +147,58 @@ export async function resendConfirmation(id: string): Promise<AdminUserDetail> {
   return data
 }
 
+// ---- dashboard & audit log (8.5) ----
+
+export interface AiDay {
+  /** UTC day, "YYYY-MM-DD". */
+  date: string
+  suggestions: number
+  styleNotes: number
+  inputTokens: number
+  outputTokens: number
+  /** Estimated US dollars. */
+  costUsd: number
+}
+
+export interface Dashboard {
+  users: {
+    total: number
+    confirmed: number
+    unconfirmed: number
+    frozen: number
+    newLast7Days: number
+    newLast30Days: number
+    activeLast24Hours: number
+    activeLast7Days: number
+    activeLast30Days: number
+  }
+  content: { clothingItems: number; outfits: number; plannedOutfits: number; stylePhotos: number; usersWithStyle: number }
+  ai: {
+    model: string
+    configured: boolean
+    requestsToday: number
+    costToday: number
+    requestsLast30Days: number
+    styleNotesLast30Days: number
+    costLast30Days: number
+    costAllTime: number
+  }
+  /** The last 30 UTC days, oldest first, zeros included. */
+  aiByDay: AiDay[]
+  topAiUsers: { userId: string | null; email: string | null; username: string | null; calls: number; costUsd: number }[]
+  system: { startedAt: string; databaseSizeBytes: number; javaVersion: string }
+}
+
+export async function getDashboard(): Promise<Dashboard> {
+  const { data } = await api.get<Dashboard>('/admin/dashboard')
+  return data
+}
+
+export async function getAuditLog(page: number): Promise<Page<AuditEntry>> {
+  const { data } = await api.get<Page<AuditEntry>>('/admin/audit', { params: { page, size: 50 } })
+  return data
+}
+
 export async function deleteUser(id: string, password: string): Promise<void> {
   await api.delete(`/admin/users/${id}`, { data: { password } })
 }

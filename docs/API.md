@@ -129,6 +129,15 @@ Codes: standard TOTP (RFC 6238; 6 digits, 30 s, ±1 step), each code usable once
 
 `AdminUserSummary`: `{ id, email, username, firstName, lastName, emailVerified, profileComplete, admin, twoStepEnabled, frozen, frozenAt, frozenReason, theme, createdAt, lastLoginAt, lastActiveAt, clothingItems, outfits, plannedOutfits, stylePhotos, aiRequestsToday, aiRequestsTotal }`: never a password hash, 2-step secret or backup code; counts only, never people's photos, outfits or style description.
 
+**Dashboard and audit log (8.5).** Admin + 2-step pass required. Read-only.
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/admin/dashboard` | `{ users: { total, confirmed, unconfirmed, frozen, newLast7Days, newLast30Days, activeLast24Hours, activeLast7Days, activeLast30Days }, content: { clothingItems, outfits, plannedOutfits, stylePhotos, usersWithStyle }, ai: { model, configured, requestsToday, costToday, requestsLast30Days, styleNotesLast30Days, costLast30Days, costAllTime }, aiByDay: [30 × { date, suggestions, styleNotes, inputTokens, outputTokens, costUsd }], topAiUsers: [≤5 × { userId, email, username, calls, costUsd }], system: { startedAt, databaseSizeBytes, javaVersion } }` |
+| GET | `/admin/audit?page=0&size=50` | `PageResponse<AuditEntry>`, newest first (size ≤ 100) |
+
+Days are UTC. `aiByDay` is oldest first with empty days as zeros. Costs are **estimates** in US dollars from token counts and `fitcheck.ai.pricing` (the Claude Console has the real bill). `topAiUsers` has `userId: null` for calls by accounts since deleted. `AuditEntry`: `{ id, adminEmail, action, targetEmail, details, createdAt }`.
+
 Frozen accounts: login with the right password → `403` "This account has been suspended..." (a wrong password still gets the normal `401`, so guessers learn nothing); session refresh → `401`; any existing access token stops working at once.
 
 `UserResponse.admin` is `true` for the admin (to show the Admin link). `GET /ai/usage` has `unlimited: true` for admins: no daily limit (requests are still counted).

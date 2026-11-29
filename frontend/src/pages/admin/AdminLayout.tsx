@@ -12,8 +12,14 @@ export default function AdminLayout() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">🔐 Admin</h1>
         <nav aria-label="Admin sections" className="flex rounded-lg bg-gray-100 p-1">
+          <NavLink to="/admin/dashboard" className={tab}>
+            Dashboard
+          </NavLink>
           <NavLink to="/admin/users" className={tab}>
             Users
+          </NavLink>
+          <NavLink to="/admin/audit" className={tab}>
+            Audit log
           </NavLink>
           <NavLink to="/admin/security" className={tab}>
             Security

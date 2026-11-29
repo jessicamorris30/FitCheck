@@ -71,6 +71,13 @@ loafers over stilettos, and a "glam, heels are fine tonight" request still got t
 
 The prompt, inspiration photo and wardrobe (item details plus small photos) are sent to Anthropic **only when the user presses Get suggestions**. The panel says so. The inspiration photo is re-encoded, which strips EXIF metadata including GPS location, and it is never stored. Claude keeps no memory between requests: each request is built from scratch.
 
+**Tracking (Phase 8.5).** Every Claude call (stylist requests and style notes) is saved in `ai_calls` with
+the model, its input / output / cache tokens and an estimated cost. The estimate uses the prices in
+`fitcheck.ai.pricing` (US dollars per million tokens; thinking counts as output). Update them if the
+model or its prices change. The admin dashboard shows the totals, a 30-day chart and the top users. It's
+an estimate: the Claude Console has the real bill. If saving the record fails, the request still
+succeeds.
+
 ## Code map
 
 | Concern | Where |
@@ -79,6 +86,7 @@ The prompt, inspiration photo and wardrobe (item details plus small photos) are 
 | Interface + no-key fallback + test fake | `stylist/StylistClient`, `NotConfiguredStylistClient`, `FakeStylistClient` (tests) |
 | Wardrobe gathering, photo prep, answer validation, refunds | `ai/OutfitSuggestionService` |
 | Confirmed email + daily limit | `ai/AiUsageService`, `ai_usage` table (V4) |
+| Tokens + estimated cost per call | `ai/AiCallLog`, `ai_calls` table (V12), `fitcheck.ai.pricing` |
 | Personal style: notes writing, lookup for requests | `style/StyleDescriber`, `style/StyleNotesLookup`, `user_styles` + `style_images` (V8) |
 | Settings | `config/AiProperties` (`fitcheck.ai.*`), `config/AnthropicConfig` |
 | Endpoints | `ai/AiController`: `GET /status`, `GET /usage`, `POST /outfit-suggestions` |
