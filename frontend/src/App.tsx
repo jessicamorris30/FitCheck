@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AccountPage from './pages/AccountPage.tsx'
 import CalendarPage from './pages/CalendarPage.tsx'
@@ -25,6 +26,10 @@ import VerifyEmailPage from './pages/VerifyEmailPage.tsx'
 import WardrobePage from './pages/WardrobePage.tsx'
 import ProtectedRoute from './routes/ProtectedRoute.tsx'
 import VersionTag from './components/layout/VersionTag.tsx'
+
+// Development only: /dev/style shows the Phase 9 building blocks. `import.meta.env.DEV` is false in the
+// live build, so this page (and its code) is left out of it entirely.
+const StyleGuidePage = import.meta.env.DEV ? lazy(() => import('./pages/dev/StyleGuidePage.tsx')) : null
 
 export default function App() {
   return (
@@ -58,6 +63,16 @@ function AppRoutes() {
           <Route path="/outfits/:id" element={<OutfitDetailPage />} />
           <Route path="/outfits/:id/edit" element={<EditOutfitPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          {StyleGuidePage && (
+            <Route
+              path="/dev/style"
+              element={
+                <Suspense>
+                  <StyleGuidePage />
+                </Suspense>
+              }
+            />
+          )}
           {/* Admin (Phase 8): not-an-admin sees "page not found"; then the 2-step gate. */}
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminGate />}>

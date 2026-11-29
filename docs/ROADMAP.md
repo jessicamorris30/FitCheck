@@ -84,6 +84,20 @@ Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in
 - [x] 8.6 Admin email as a secret Container Apps setting (kept by deploy-app.ps1, `-AdminEmails` to change),
       2-step recovery steps in DEPLOYMENT.md, release v1.4
 
+## Phase 9: New look (in progress, v1.5)
+From the user's mockups (Home, Add Item, Wardrobe, Outfits, Plan, Calendar); other pages follow the same style.
+- [x] 9.1 Foundations: official logo (light + dark copies, hanger favicon), Red Hat Display font (closest
+      free match to the mockups' Corporative; self-hosted), coral -> peach brand colours and gradients
+      (a deeper "strong" one where white text sits on it), icons, chips, search bar, item card, gradient
+      buttons; `/dev/style` page in development to check them in light and dark
+- [ ] 9.2 Header + profile menu, bottom bar with + and the fold-away ^ tab, Home ("Welcome back, …!")
+- [ ] 9.3 Add Item popup from +
+- [ ] 9.4 Wardrobe: search, filters, chips, new cards; item page
+- [ ] 9.5 Your own outfit categories (database) + Outfits page with collage cards; outfit page
+- [ ] 9.6 Plan: split view, slot board (dress takes the Top slot; first 2 accessories shown), Ask AI
+- [ ] 9.7 Calendar in the new style
+- [ ] 9.8 Remaining pages, light/dark check, release v1.5
+
 ## Later
 - [x] Two tabs refreshing at the same moment (e.g. opening an email link in a new tab) no longer trip
       refresh-token reuse detection: a just-replaced token works for 10 more seconds

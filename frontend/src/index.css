@@ -11,6 +11,66 @@
 @theme {
   /* Stays white in dark mode too: text on coloured buttons and badges (red Delete, purple AI badge). */
   --color-snow: #fff;
+
+  /* ---- Phase 9 design (from the FitCheck logo and mockups) ---- */
+  /* Red Hat Display: the closest free match to the mockups' Corporative (OFL licence, self-hosted). */
+  --font-sans: 'Red Hat Display Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand colours, sampled from the logo: coral -> peach. */
+  --color-coral: #ff4b56;
+  --color-peach: #ffcf93;
+  /* The hanger's grey: icons, the calendar's day header. */
+  --color-charcoal: #545353;
+  /* The light grey behind clothing photos on cards. */
+  --color-photo: #ececed;
+}
+
+/*
+ * Gradients (Phase 9). Two on purpose:
+ *  - brand:  the logo's exact coral -> peach, for decoration (outlines, headline text, thin bars).
+ *  - strong: a deeper coral -> salmon for surfaces with WHITE text on them (buttons, the selected
+ *            chip, the calendar month bar). White on the pale peach end is only ~1.4:1; this keeps
+ *            the middle of a button at ~3.3:1, enough for its large bold label.
+ */
+:root {
+  --gradient-brand: linear-gradient(90deg, var(--color-coral), var(--color-peach));
+  --gradient-strong: linear-gradient(90deg, #ee3350, #fb7a55);
+  /* Headline text on a light page: ends at a deeper peach so the end of the line is still readable. */
+  --gradient-text: linear-gradient(90deg, var(--color-coral), #ff9a6a);
+}
+
+@utility bg-brand {
+  background-image: var(--gradient-brand);
+}
+@utility bg-brand-strong {
+  background-image: var(--gradient-strong);
+  color: #fff;
+}
+/* Gradient-coloured text (the "Welcome back" headline, outfit names in the calendar). */
+@utility text-brand {
+  background-image: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/*
+ * A 1.5px gradient outline (calendar outfit pills). Drawn as a separate layer (masked to a ring) so
+ * the element keeps its own background and can still use text-brand for gradient text.
+ */
+@utility border-brand {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: var(--gradient-brand);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
 }
 
 /* Admin dashboard chart (Phase 8.5): one series, checked with the dataviz palette validator
@@ -35,6 +95,11 @@ body {
 :root.dark {
   color-scheme: dark; /* native parts too: date pickers, scrollbars, form controls */
   --chart-ai: #8b5cf6; /* its own dark-mode step (validated on the dark background), not a flip */
+
+  /* Phase 9: on a dark page the logo's full peach reads well, so headline text uses the real brand. */
+  --gradient-text: var(--gradient-brand);
+  --color-charcoal: oklch(83% 0.008 264); /* icons and the day header turn light */
+  --color-photo: oklch(25.5% 0.01 264); /* photo backgrounds: a step above the page */
 
   --color-white: oklch(19% 0.008 264);
   --color-gray-50: oklch(21.5% 0.009 264);

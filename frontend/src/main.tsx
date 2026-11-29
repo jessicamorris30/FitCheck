@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+// Phase 9 font (bundled with the app, no request to Google). The weight range is variable: 300-900.
+import '@fontsource-variable/red-hat-display/wght.css'
 import './index.css'
 import App from './App.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
