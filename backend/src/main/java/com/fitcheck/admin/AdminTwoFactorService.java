@@ -79,11 +79,14 @@ public class AdminTwoFactorService {
      */
     @Transactional
     public Setup startSetup(UUID adminId) {
-        User admin = user(adminId);
+        // Locked: two setup requests at the same moment (two tabs) must not create two secrets.
+        User admin = users.findForUpdateById(adminId).orElseThrow(() -> new NotFoundException("User not found"));
         if (admin.isTotpEnabled()) {
             throw new ConflictException("Two-step verification is already on.");
         }
-        String secret = Totp.newSecret();
+        // Asking again (a reload, or a page that loads twice) gets the SAME secret until 2-step is
+        // on, so the QR code on screen always matches what the server will check.
+        String secret = admin.getTotpPendingSecret() != null ? admin.getTotpPendingSecret() : Totp.newSecret();
         admin.startTotpSetup(secret);
         return new Setup(secret, Totp.otpauthUri(secret, admin.getEmail()));
     }

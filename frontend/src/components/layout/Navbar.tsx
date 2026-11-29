@@ -30,6 +30,12 @@ export default function Navbar() {
       <NavLink to="/calendar" className={link}>
         Calendar
       </NavLink>
+      {/* Only for admins (the server checks again on every admin request). */}
+      {user?.admin && (
+        <NavLink to="/admin" className={link}>
+          Admin
+        </NavLink>
+      )}
 
       <div className="ml-auto flex items-center gap-4 text-sm">
         <ThemeToggle />

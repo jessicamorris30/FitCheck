@@ -1,6 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AccountPage from './pages/AccountPage.tsx'
 import CalendarPage from './pages/CalendarPage.tsx'
+import AdminGate from './components/admin/AdminGate.tsx'
+import AdminLayout from './pages/admin/AdminLayout.tsx'
+import AdminSecurityPage from './pages/admin/AdminSecurityPage.tsx'
+import AdminUserPage from './pages/admin/AdminUserPage.tsx'
+import AdminUsersPage from './pages/admin/AdminUsersPage.tsx'
+import AdminRoute from './routes/AdminRoute.tsx'
 import Layout from './components/layout/Layout.tsx'
 import ClothingDetailPage from './pages/ClothingDetailPage.tsx'
 import FinishProfilePage from './pages/FinishProfilePage.tsx'
@@ -50,6 +56,17 @@ function AppRoutes() {
           <Route path="/outfits/:id" element={<OutfitDetailPage />} />
           <Route path="/outfits/:id/edit" element={<EditOutfitPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          {/* Admin (Phase 8): not-an-admin sees "page not found"; then the 2-step gate. */}
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminGate />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<Navigate to="/admin/users" replace />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="users/:id" element={<AdminUserPage />} />
+                <Route path="security" element={<AdminSecurityPage />} />
+              </Route>
+            </Route>
+          </Route>
         </Route>
       </Route>
 

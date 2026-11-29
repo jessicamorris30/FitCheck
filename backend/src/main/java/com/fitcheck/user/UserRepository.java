@@ -25,7 +25,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByUsernameIgnoreCase(String username);
 
-    /** Ids of all frozen accounts (loaded once at startup by FrozenAccounts). */
+    /** The account, locked until the transaction ends ("SELECT ... FOR UPDATE"). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select u from User u where u.id = :id")
+    Optional<User> findForUpdateById(@org.springframework.data.repository.query.Param("id") UUID id);
+
+    /** Ids of all frozen accounts (loaded on first use by FrozenAccounts). */
     @org.springframework.data.jpa.repository.Query("select u.id from User u where u.frozenAt is not null")
     java.util.List<UUID> findFrozenIds();
 }

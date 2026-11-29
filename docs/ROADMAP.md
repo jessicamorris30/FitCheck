@@ -75,7 +75,9 @@ Admin = an account whose email is in the server's ADMIN_EMAILS setting (never in
       re-type password check ready for 8.3
 - [x] 8.3 User management: list (everything but passwords, plus counts), freeze/unfreeze, force password
       reset, sign out everywhere, resend confirmation, delete; users are emailed
-- [ ] 8.4 Admin screens
+- [x] 8.4 Admin screens: Admin link (admins only; anyone else sees "page not found"), 2-step setup with
+      QR code and backup codes, code screen, users list (search/filter/sort/pages, table + phone cards),
+      user page with confirmed actions and admin history, Security tab
 - [ ] 8.5 Monitoring: AI tokens and estimated cost, dashboard, audit log view
 - [ ] 8.6 ADMIN_EMAILS in Azure, polish, release v1.4
 
